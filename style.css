@@ -198,10 +198,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .project-type { margin: 0; color: var(--muted); font-size: 8px; }
 .project-description { max-width: 490px; min-height: 40px; margin: 0 0 18px; color: var(--muted); font-size: 12px; line-height: 1.75; }
 .project-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 13px; border-top: 1px solid var(--line); }
+.project-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 14px; }
 .project-tags { display: flex; flex-wrap: wrap; gap: 7px; }
 .project-tags span { display: inline-flex; min-height: 25px; align-items: center; padding: 0 9px; border: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: 8px; }
 .project-link { flex: 0 0 auto; font-size: 10px; font-weight: 800; }
 .project-link:hover { color: var(--accent); }
+.project-demo { color: var(--accent); }
 .more-work { display: grid; grid-template-columns: 90px 1fr auto; align-items: center; gap: 20px; margin-top: 65px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .weather-thumb { width: 90px; height: 68px; overflow: hidden; background: #ebe8df; }
 .weather-thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -349,7 +351,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .project-description { min-height: 0; }
   .more-work { grid-template-columns: 65px 1fr; gap: 12px; margin-top: 45px; }
   .weather-thumb { width: 65px; height: 60px; }
-  .more-work > .project-link { grid-column: 2; margin-top: -6px; }
+  .more-work > .project-actions { grid-column: 2; margin-top: -6px; }
   .experience-layout { grid-template-columns: 1fr; row-gap: 35px; padding-top: 46px; }
   .experience-entry { grid-template-columns: 1fr; gap: 12px; padding: 21px 24px 23px 0; }
   .experience-detail h3 { font-size: 24px; }
