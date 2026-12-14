@@ -23,6 +23,7 @@
     <nav class="desktop-nav" aria-label="Main navigation">
       <a href="#about">About</a>
       <a href="#work">Work</a>
+      <a href="#github">GitHub</a>
       <a href="#experience">Experience</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -42,8 +43,9 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
       <a href="#about">About <span>01</span></a>
       <a href="#work">Selected work <span>02</span></a>
-      <a href="#experience">Experience <span>03</span></a>
-      <a href="#contact">Contact <span>04</span></a>
+      <a href="#github">GitHub stats <span>03</span></a>
+      <a href="#experience">Experience <span>04</span></a>
+      <a href="#contact">Contact <span>05</span></a>
     </nav>
   </header>
 
@@ -85,7 +87,7 @@
         <span class="art-side-note">DESIGNING & BUILDING WITH INTENT</span>
       </div>
       <a class="scroll-note" href="#about"><span class="scroll-line"></span> SCROLL TO EXPLORE</a>
-      <span class="hero-number">01 — 06</span>
+      <span class="hero-number">01 — 07</span>
     </section>
 
     <section class="intro-strip" aria-label="Introduction">
@@ -267,8 +269,55 @@
       </div>
     </section>
 
+    <section class="content-section section-shell github-section" id="github" aria-labelledby="github-title">
+      <div class="section-label"><span>03 / GITHUB WRAPPED</span><span>YOUR WORK, IN PERSPECTIVE</span></div>
+      <div class="github-heading">
+        <h2 class="display-heading reveal" id="github-title">A little code<br>in <span>perspective.</span></h2>
+        <button class="github-refresh" id="githubRefresh" type="button" aria-controls="githubStats">
+          <span aria-hidden="true">↻</span> Refresh stats
+        </button>
+      </div>
+      <article class="github-card" id="githubStats" aria-label="Live public GitHub statistics">
+        <div class="github-card-top">
+          <div>
+            <p class="github-kicker">GITHUB DEVELOPER IDENTITY</p>
+            <h3>Your work is out in the world. <span aria-hidden="true">🌍</span></h3>
+          </div>
+          <a class="github-profile-link" href="https://github.com/Antim-Tiwari" target="_blank"
+            rel="noopener noreferrer">VIEW PROFILE <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="github-metrics" aria-live="polite">
+          <div class="github-metric">
+            <span class="github-metric-value" id="githubRepoCount">—</span>
+            <span class="github-metric-label">Original public projects</span>
+          </div>
+          <div class="github-metric">
+            <span class="github-metric-value" id="githubLanguageCount">—</span>
+            <span class="github-metric-label">Primary languages</span>
+          </div>
+          <div class="github-metric">
+            <span class="github-metric-value" id="githubStarsCount">—</span>
+            <span class="github-metric-label">Total stars earned</span>
+          </div>
+          <div class="github-metric">
+            <span class="github-metric-value" id="githubCodeSize">—</span>
+            <span class="github-metric-label">Public codebase size</span>
+          </div>
+        </div>
+        <div class="github-facts" id="githubFacts" aria-label="GitHub highlights">
+          <p class="github-fact-loading">Loading public GitHub highlights…</p>
+        </div>
+        <div class="github-card-bottom">
+          <p id="githubStatus" role="status" aria-live="polite">Connecting to GitHub…</p>
+          <span>PUBLIC PROFILE SNAPSHOT · UPDATED ON REFRESH</span>
+        </div>
+      </article>
+      <p class="github-data-note">Public, non-fork repositories only. Metrics are fetched from your public GitHub
+        repositories and cached locally for 60 minutes.</p>
+    </section>
+
     <section class="content-section section-shell experience-section" id="experience">
-      <div class="section-label"><span>03 / EXPERIENCE</span><span>LEARNING BY BUILDING</span></div>
+      <div class="section-label"><span>04 / EXPERIENCE</span><span>LEARNING BY BUILDING</span></div>
       <div class="experience-layout">
         <h2 class="display-heading reveal">Work in<br><span>progress.</span></h2>
         <div class="experience-entry reveal">
@@ -304,7 +353,7 @@
 
     <section class="content-section skills-section" id="skills">
       <div class="section-shell">
-        <div class="section-label"><span>04 / TOOLKIT</span><span>TOOLS I LIKE TO WORK WITH</span></div>
+        <div class="section-label"><span>05 / TOOLKIT</span><span>TOOLS I LIKE TO WORK WITH</span></div>
         <div class="skills-layout">
           <h2 class="display-heading reveal">A flexible<br><span>toolkit.</span></h2>
           <div class="skill-groups">
@@ -343,7 +392,7 @@
 
     <section class="contact-section" id="contact">
       <div class="section-shell contact-shell">
-        <div class="section-label"><span>05 / SAY HELLO</span><span>GOOD THINGS START WITH A CONVERSATION</span></div>
+        <div class="section-label"><span>06 / SAY HELLO</span><span>GOOD THINGS START WITH A CONVERSATION</span></div>
         <div class="contact-layout">
           <div class="contact-copy reveal">
             <p class="eyebrow">HAVE A PROJECT IN MIND?</p>

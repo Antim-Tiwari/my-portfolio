@@ -11,8 +11,131 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.querySelector("#contactForm");
   const result = document.querySelector("#result");
   const submitButton = document.querySelector("#submitBtn");
+  const githubRefresh = document.querySelector("#githubRefresh");
+  const githubStatus = document.querySelector("#githubStatus");
+  const githubRepoCount = document.querySelector("#githubRepoCount");
+  const githubLanguageCount = document.querySelector("#githubLanguageCount");
+  const githubStarsCount = document.querySelector("#githubStarsCount");
+  const githubCodeSize = document.querySelector("#githubCodeSize");
+  const githubFacts = document.querySelector("#githubFacts");
 
   document.querySelector("#year").textContent = new Date().getFullYear();
+
+  const githubUsername = "Antim-Tiwari";
+  const githubCacheKey = "github-stats-v2";
+  const githubCacheTtlMs = 60 * 60 * 1000;
+  const numberFormat = new Intl.NumberFormat();
+  const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+  let hasGitHubSnapshot = false;
+
+  function formatSize(kb) {
+    if (kb >= 1024) return `${(kb / 1024).toFixed(1)} MB`;
+    return `${numberFormat.format(kb)} KB`;
+  }
+
+  function createFactCard(icon, title, value, description, featured = false) {
+    const item = document.createElement("article");
+    item.className = featured ? "github-fact github-fact-featured" : "github-fact";
+    item.innerHTML = `<div class="github-fact-heading"><span class="github-fact-icon" aria-hidden="true"></span><h4></h4></div><strong class="github-fact-value"></strong><p class="github-fact-description"></p>`;
+    item.querySelector(".github-fact-icon").textContent = icon;
+    item.querySelector("h4").textContent = title;
+    item.querySelector(".github-fact-value").textContent = value;
+    item.querySelector(".github-fact-description").textContent = description;
+    return item;
+  }
+
+  function renderGitHubStats(stats) {
+    githubRepoCount.textContent = numberFormat.format(stats.repoCount);
+    githubLanguageCount.textContent = numberFormat.format(stats.languages.length);
+    githubStarsCount.textContent = numberFormat.format(stats.stars);
+    githubCodeSize.textContent = formatSize(stats.sizeKb);
+
+    githubFacts.replaceChildren(
+      createFactCard(
+        "🗣️",
+        "Primary stack",
+        `${stats.languages.length} ${stats.languages.length === 1 ? "language" : "languages"}`,
+        stats.languages.length ? `Built across ${stats.languages.join(", ")}.` : "No primary languages detected.",
+        true
+      ),
+      createFactCard(
+        "🚀",
+        "Latest activity",
+        stats.latestRepo || "—",
+        stats.latestUpdated ? `Last pushed ${dateTimeFormat.format(new Date(stats.latestUpdated))}.` : "No recent pushes."
+      ),
+      createFactCard(
+        "⭐",
+        "Community",
+        `${numberFormat.format(stats.stars)} ${stats.stars === 1 ? "star" : "stars"}`,
+        `Across ${numberFormat.format(stats.repoCount)} original public repositories.`
+      )
+    );
+  }
+
+  async function refreshGitHubStats(forceRefresh = false) {
+    if (githubRefresh.disabled) return;
+
+    let cached = null;
+    try {
+      cached = JSON.parse(localStorage.getItem(githubCacheKey) || "null");
+    } catch { /* ignore storage errors */ }
+
+    if (cached && cached.stats && !hasGitHubSnapshot) {
+      renderGitHubStats(cached.stats);
+      hasGitHubSnapshot = true;
+    }
+
+    if (!forceRefresh && cached && cached.stats && (Date.now() - cached.updatedAt) < githubCacheTtlMs) {
+      githubStatus.textContent = `Updated ${dateTimeFormat.format(new Date(cached.updatedAt))} · Cached snapshot (refreshes every 60 min).`;
+      return;
+    }
+
+    githubRefresh.disabled = true;
+    githubRefresh.setAttribute("aria-busy", "true");
+    githubRefresh.querySelector("span").textContent = "…";
+    githubStatus.textContent = "Loading public GitHub statistics…";
+
+    try {
+      const response = await fetch(
+        `https://api.github.com/users/${encodeURIComponent(githubUsername)}/repos?type=owner&sort=updated&per_page=100`,
+        { headers: { Accept: "application/vnd.github+json" } }
+      );
+      if (!response.ok) throw new Error(`GitHub API returned ${response.status}.`);
+
+      const repos = (await response.json()).filter((repo) => !repo.fork);
+      const languages = [...new Set(repos.map((r) => r.language).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      const stats = {
+        repoCount: repos.length,
+        languages,
+        stars: repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0),
+        sizeKb: repos.reduce((sum, r) => sum + (r.size || 0), 0),
+        latestRepo: repos[0]?.name || "",
+        latestUpdated: repos[0]?.pushed_at || ""
+      };
+
+      renderGitHubStats(stats);
+      hasGitHubSnapshot = true;
+      try {
+        localStorage.setItem(githubCacheKey, JSON.stringify({ updatedAt: Date.now(), stats }));
+      } catch { /* ignore storage errors */ }
+      githubStatus.textContent = `Updated ${dateTimeFormat.format(new Date())} · ${repos.length} public repositories.`;
+    } catch (error) {
+      console.error("Could not refresh GitHub statistics:", error);
+      const detail = error instanceof Error ? error.message : "Request failed.";
+      githubStatus.textContent = hasGitHubSnapshot
+        ? `Refresh failed; showing cached snapshot. ${detail}`
+        : `Could not load GitHub statistics. ${detail}`;
+      if (!hasGitHubSnapshot) githubFacts.textContent = "Public statistics are unavailable until GitHub responds.";
+    } finally {
+      githubRefresh.disabled = false;
+      githubRefresh.removeAttribute("aria-busy");
+      githubRefresh.querySelector("span").textContent = "↻";
+    }
+  }
+
+  githubRefresh.addEventListener("click", () => refreshGitHubStats(true));
+  refreshGitHubStats(false);
 
   const savedTheme = localStorage.getItem("portfolio-theme");
   if (savedTheme === "dark") body.classList.add("theme-dark");
