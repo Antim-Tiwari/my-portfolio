@@ -289,31 +289,33 @@
         <div class="github-metrics" aria-live="polite">
           <div class="github-metric">
             <span class="github-metric-value" id="githubRepoCount">—</span>
-            <span class="github-metric-label">Original public projects</span>
+            <span class="github-metric-label">Current original public projects</span>
+          </div>
+          <div class="github-metric">
+            <span class="github-metric-value" id="githubCurrentLines">—</span>
+            <span class="github-metric-label">Current source lines</span>
+          </div>
+          <div class="github-metric">
+            <span class="github-metric-value" id="githubLinesAdded">—</span>
+            <span class="github-metric-label">Historical lines added</span>
           </div>
           <div class="github-metric">
             <span class="github-metric-value" id="githubLanguageCount">—</span>
-            <span class="github-metric-label">Primary languages</span>
-          </div>
-          <div class="github-metric">
-            <span class="github-metric-value" id="githubStarsCount">—</span>
-            <span class="github-metric-label">Total stars earned</span>
-          </div>
-          <div class="github-metric">
-            <span class="github-metric-value" id="githubCodeSize">—</span>
-            <span class="github-metric-label">Public codebase size</span>
+            <span class="github-metric-label">Primary languages in the mix</span>
           </div>
         </div>
-        <div class="github-facts" id="githubFacts" aria-label="GitHub highlights">
-          <p class="github-fact-loading">Loading public GitHub highlights…</p>
+        <div class="github-facts" id="githubFacts" aria-label="GitHub fun facts">
+          <p class="github-fact-loading">Counting source lines and turning your stats into fun facts…</p>
         </div>
         <div class="github-card-bottom">
           <p id="githubStatus" role="status" aria-live="polite">Connecting to GitHub…</p>
           <span>PUBLIC PROFILE SNAPSHOT · UPDATED ON REFRESH</span>
         </div>
       </article>
-      <p class="github-data-note">Public, non-fork repositories only. Metrics are fetched from your public GitHub
-        repositories and cached locally for 60 minutes.</p>
+      <p class="github-data-note">Public, non-fork repositories only. Current source lines count selected source and
+        configuration files on each default branch; blank lines are included, while dependencies, generated,
+        minified, binary, and large files are excluded. Historical additions are GitHub-attributed default-branch
+        additions (merge and empty commits excluded). Each comparison states its assumptions.</p>
     </section>
 
     <section class="content-section section-shell experience-section" id="experience">

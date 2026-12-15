@@ -1,0 +1,41 @@
+name: Update GitHub Stats
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+  push:
+    branches: [main]
+    paths-ignore:
+      - "github-stats.json"
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generate github-stats.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: Antim-Tiwari
+        run: node .github/scripts/update-github-stats.mjs
+
+      - name: Commit updated stats
+        run: |
+          git config user.name "Antim-Tiwari"
+          git config user.email "shikharkant25@gmail.com"
+          git add github-stats.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update github-stats.json"
+            git push
+          fi

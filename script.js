@@ -14,119 +14,76 @@ document.addEventListener("DOMContentLoaded", () => {
   const githubRefresh = document.querySelector("#githubRefresh");
   const githubStatus = document.querySelector("#githubStatus");
   const githubRepoCount = document.querySelector("#githubRepoCount");
+  const githubCurrentLines = document.querySelector("#githubCurrentLines");
+  const githubLinesAdded = document.querySelector("#githubLinesAdded");
   const githubLanguageCount = document.querySelector("#githubLanguageCount");
-  const githubStarsCount = document.querySelector("#githubStarsCount");
-  const githubCodeSize = document.querySelector("#githubCodeSize");
   const githubFacts = document.querySelector("#githubFacts");
 
   document.querySelector("#year").textContent = new Date().getFullYear();
 
-  const githubUsername = "Antim-Tiwari";
-  const githubCacheKey = "github-stats-v2";
-  const githubCacheTtlMs = 60 * 60 * 1000;
   const numberFormat = new Intl.NumberFormat();
   const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
-  let hasGitHubSnapshot = false;
+  const formatMeters = (m) => m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${numberFormat.format(Math.round(m * 10) / 10)} m`;
 
-  function formatSize(kb) {
-    if (kb >= 1024) return `${(kb / 1024).toFixed(1)} MB`;
-    return `${numberFormat.format(kb)} KB`;
-  }
-
-  function createFactCard(icon, title, value, description, featured = false) {
-    const item = document.createElement("article");
-    item.className = featured ? "github-fact github-fact-featured" : "github-fact";
-    item.innerHTML = `<div class="github-fact-heading"><span class="github-fact-icon" aria-hidden="true"></span><h4></h4></div><strong class="github-fact-value"></strong><p class="github-fact-description"></p>`;
-    item.querySelector(".github-fact-icon").textContent = icon;
-    item.querySelector("h4").textContent = title;
-    item.querySelector(".github-fact-value").textContent = value;
-    item.querySelector(".github-fact-description").textContent = description;
-    return item;
+  function factCard(icon, title, value, description, assumption, featured = false) {
+    const el = document.createElement("article");
+    el.className = featured ? "github-fact github-fact-featured" : "github-fact";
+    el.innerHTML = `<div class="github-fact-heading"><span class="github-fact-icon" aria-hidden="true"></span><h4></h4></div><strong class="github-fact-value"></strong><p class="github-fact-description"></p><p class="github-fact-assumption"></p>`;
+    el.querySelector(".github-fact-icon").textContent = icon;
+    el.querySelector("h4").textContent = title;
+    el.querySelector(".github-fact-value").textContent = value;
+    el.querySelector(".github-fact-description").textContent = description;
+    el.querySelector(".github-fact-assumption").textContent = assumption;
+    return el;
   }
 
   function renderGitHubStats(stats) {
-    githubRepoCount.textContent = numberFormat.format(stats.repoCount);
-    githubLanguageCount.textContent = numberFormat.format(stats.languages.length);
-    githubStarsCount.textContent = numberFormat.format(stats.stars);
-    githubCodeSize.textContent = formatSize(stats.sizeKb);
+    const hasCurr = Number.isFinite(stats.currentLinesOfCode);
+    const hasHist = Number.isFinite(stats.historicalLinesAdded);
+    const languages = Array.isArray(stats.languages) ? stats.languages : [];
+    const histMeters = hasHist ? stats.historicalLinesAdded / 100 : 0;
+    const currMeters = hasCurr ? stats.currentLinesOfCode / 100 : 0;
+
+    githubRepoCount.textContent = numberFormat.format(stats.repositories || 0);
+    githubCurrentLines.textContent = hasCurr ? numberFormat.format(stats.currentLinesOfCode) : "—";
+    githubLinesAdded.textContent = hasHist ? numberFormat.format(stats.historicalLinesAdded) : "—";
+    githubLanguageCount.textContent = numberFormat.format(languages.length);
 
     githubFacts.replaceChildren(
-      createFactCard(
-        "🗣️",
-        "Primary stack",
-        `${stats.languages.length} ${stats.languages.length === 1 ? "language" : "languages"}`,
-        stats.languages.length ? `Built across ${stats.languages.join(", ")}.` : "No primary languages detected.",
-        true
-      ),
-      createFactCard(
-        "🚀",
-        "Latest activity",
-        stats.latestRepo || "—",
-        stats.latestUpdated ? `Last pushed ${dateTimeFormat.format(new Date(stats.latestUpdated))}.` : "No recent pushes."
-      ),
-      createFactCard(
-        "⭐",
-        "Community",
-        `${numberFormat.format(stats.stars)} ${stats.stars === 1 ? "star" : "stars"}`,
-        `Across ${numberFormat.format(stats.repoCount)} original public repositories.`
-      )
+      factCard("📚", "Your coding library", hasHist ? `${numberFormat.format(Math.ceil(stats.historicalLinesAdded / 50))} pages` : "Pending",
+        hasHist ? `${numberFormat.format(stats.historicalLinesAdded)} historical added lines, laid out like a book.` : "Run the GitHub stats action to populate historical additions.",
+        "50 lines per page · Historical additions from public default branches.", true),
+      factCard("🌕", "To the Moon", hasHist ? `${formatMeters(histMeters)} of code` : "Pending",
+        hasHist ? `At 1 cm per added line, your code strip would stretch ${formatMeters(histMeters)} toward the Moon.` : "Run the GitHub stats action to populate historical additions.",
+        "1 line = 1 cm · Distance to the Moon ≈ 384,400 km."),
+      factCard("🏙️", "Tower of Code", hasCurr ? `${formatMeters(currMeters)} tall` : "Pending",
+        hasCurr ? `At 1 cm per source line, that’s about ${(currMeters / 330).toFixed(1)}× the Eiffel Tower’s height.` : "Run the GitHub stats action to populate current source lines.",
+        "Current source lines only · Eiffel Tower ≈ 330 m."),
+      factCard("🗣️", "Your code speaks", `${numberFormat.format(languages.length)} ${languages.length === 1 ? "language" : "languages"}`,
+        languages.length ? `Primary languages: ${languages.join(", ")}.` : "No primary languages detected.",
+        "GitHub lists one primary language per repository.")
     );
   }
 
-  async function refreshGitHubStats(forceRefresh = false) {
+  async function refreshGitHubStats(force = false) {
     if (githubRefresh.disabled) return;
-
-    let cached = null;
-    try {
-      cached = JSON.parse(localStorage.getItem(githubCacheKey) || "null");
-    } catch { /* ignore storage errors */ }
-
-    if (cached && cached.stats && !hasGitHubSnapshot) {
-      renderGitHubStats(cached.stats);
-      hasGitHubSnapshot = true;
-    }
-
-    if (!forceRefresh && cached && cached.stats && (Date.now() - cached.updatedAt) < githubCacheTtlMs) {
-      githubStatus.textContent = `Updated ${dateTimeFormat.format(new Date(cached.updatedAt))} · Cached snapshot (refreshes every 60 min).`;
-      return;
-    }
-
     githubRefresh.disabled = true;
     githubRefresh.setAttribute("aria-busy", "true");
     githubRefresh.querySelector("span").textContent = "…";
-    githubStatus.textContent = "Loading public GitHub statistics…";
+    githubStatus.textContent = "Loading GitHub snapshot…";
 
     try {
-      const response = await fetch(
-        `https://api.github.com/users/${encodeURIComponent(githubUsername)}/repos?type=owner&sort=updated&per_page=100`,
-        { headers: { Accept: "application/vnd.github+json" } }
-      );
-      if (!response.ok) throw new Error(`GitHub API returned ${response.status}.`);
-
-      const repos = (await response.json()).filter((repo) => !repo.fork);
-      const languages = [...new Set(repos.map((r) => r.language).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-      const stats = {
-        repoCount: repos.length,
-        languages,
-        stars: repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0),
-        sizeKb: repos.reduce((sum, r) => sum + (r.size || 0), 0),
-        latestRepo: repos[0]?.name || "",
-        latestUpdated: repos[0]?.pushed_at || ""
-      };
-
+      const res = await fetch("./github-stats.json", force ? { cache: "no-store" } : undefined);
+      if (!res.ok) throw new Error(`Could not load github-stats.json (${res.status}).`);
+      const stats = await res.json();
       renderGitHubStats(stats);
-      hasGitHubSnapshot = true;
-      try {
-        localStorage.setItem(githubCacheKey, JSON.stringify({ updatedAt: Date.now(), stats }));
-      } catch { /* ignore storage errors */ }
-      githubStatus.textContent = `Updated ${dateTimeFormat.format(new Date())} · ${repos.length} public repositories.`;
+      githubStatus.textContent = stats.updatedAt
+        ? `Updated ${dateTimeFormat.format(new Date(stats.updatedAt))} · ${stats.repositories} public repositories checked.`
+        : `Snapshot ready · Push to GitHub to run the stats action.`;
     } catch (error) {
-      console.error("Could not refresh GitHub statistics:", error);
-      const detail = error instanceof Error ? error.message : "Request failed.";
-      githubStatus.textContent = hasGitHubSnapshot
-        ? `Refresh failed; showing cached snapshot. ${detail}`
-        : `Could not load GitHub statistics. ${detail}`;
-      if (!hasGitHubSnapshot) githubFacts.textContent = "Public statistics are unavailable until GitHub responds.";
+      console.error("Could not load GitHub statistics:", error);
+      githubStatus.textContent = error instanceof Error ? error.message : "Could not load GitHub statistics.";
+      githubFacts.textContent = "Public statistics are unavailable right now.";
     } finally {
       githubRefresh.disabled = false;
       githubRefresh.removeAttribute("aria-busy");
